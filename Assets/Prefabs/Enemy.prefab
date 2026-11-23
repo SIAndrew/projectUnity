@@ -595,6 +595,7 @@ MonoBehaviour:
   bloom: 0.75
   fireRate: 0.5
   hitMat: {fileID: 2100000, guid: 811d055da6fa6aa4ab802a158fb5c7a4, type: 2}
+  shootingSFX: {fileID: 8300000, guid: 753b56847627fbb4eaf27e26558e8539, type: 3}
   currentPointIndex: 0
   currentTarget: {x: 0, y: 0, z: 0}
   positionTreshold: 2

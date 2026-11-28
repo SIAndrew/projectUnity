@@ -7,6 +7,8 @@ public class Gun : MonoBehaviour
     public float fireRate = 0.15f;
     public int magSize = 20;
 
+    public AudioClip shootingSFX;
+
     public GameObject bullet;
     public Transform bulletSpawnPoint;
 
@@ -44,6 +46,8 @@ public class Gun : MonoBehaviour
         StartCoroutine(nameof(Recoil));
 
         currentAmmo--;
+
+        AudioManager.Instance.PlaySFX(shootingSFX, 0.25f);
 
         if (currentAmmo <= 0)
         {

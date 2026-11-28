@@ -4,6 +4,8 @@ public class PlayerHealth : MonoBehaviour
 {
     public int health = 100;
 
+    public AudioClip hitSFX;
+
     private void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.tag == "Damage")
@@ -17,6 +19,7 @@ public class PlayerHealth : MonoBehaviour
         health -= decreaseAmount;
         PlayerLook.Instance.addShake(0.1f, 0.25f);
         UIManager.Instance.InstantiateHitUI();
+        AudioManager.Instance.PlaySFX(hitSFX);
 
         if (health <= 0){
             Die();

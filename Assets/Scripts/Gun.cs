@@ -30,6 +30,8 @@ public class Gun : MonoBehaviour
         currentAmmo = magSize;
         initalRotation = transform.localRotation;
         initalPosition = transform.localPosition;    
+
+        UIManager.Instance.ammoText.text = currentAmmo.ToString();
     }
 
     public void Shoot()
@@ -39,16 +41,17 @@ public class Gun : MonoBehaviour
 
         nextTimeToFire = Time.time + fireRate;
 
-        Instantiate(bullet, bulletSpawnPoint.position, bulletSpawnPoint.rotation);
+        Quaternion adjustedRotation = bulletSpawnPoint.rotation * Quaternion.Euler(-2f, -2f, -1f);
+        Instantiate(bullet, bulletSpawnPoint.position, adjustedRotation);
         Instantiate(weaponFlash, bulletSpawnPoint.position, bulletSpawnPoint.rotation);
 
         StopCoroutine(nameof(Recoil));
         StartCoroutine(nameof(Recoil));
 
         currentAmmo--;
+        UIManager.Instance.ammoText.text = currentAmmo.ToString();
 
         AudioManager.Instance.PlaySFX(shootingSFX, 0.25f);
-
         if (currentAmmo <= 0)
         {
             StartCoroutine(Reload());
@@ -81,6 +84,7 @@ public class Gun : MonoBehaviour
         }
 
         currentAmmo = magSize;
+        UIManager.Instance.ammoText.text = currentAmmo.ToString();
         isReloading = false;
     }
 

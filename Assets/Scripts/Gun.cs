@@ -41,7 +41,7 @@ public class Gun : MonoBehaviour
 
         nextTimeToFire = Time.time + fireRate;
 
-        Quaternion adjustedRotation = bulletSpawnPoint.rotation * Quaternion.Euler(-2f, -2f, -1f);
+        Quaternion adjustedRotation = bulletSpawnPoint.rotation * Quaternion.Euler(0f, -2f, -1f);
         Instantiate(bullet, bulletSpawnPoint.position, adjustedRotation);
         Instantiate(weaponFlash, bulletSpawnPoint.position, bulletSpawnPoint.rotation);
 

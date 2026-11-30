@@ -6,6 +6,8 @@ public class PlayerHealth : MonoBehaviour
 
     public AudioClip hitSFX;
 
+    public bool isDead = false;
+
     private void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.tag == "Damage")
@@ -28,6 +30,7 @@ public class PlayerHealth : MonoBehaviour
     }
 
     private void Die(){
+        isDead = true;
         Time.timeScale = 0f;
         UIManager.Instance.EnableDeathUI();
 

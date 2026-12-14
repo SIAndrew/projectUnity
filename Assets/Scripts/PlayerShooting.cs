@@ -5,6 +5,7 @@ public class PlayerShooting : MonoBehaviour
 {
     public Gun gun;
     public PlayerHealth playerHealth;
+    public PauseMenu pauseMenu;
     private bool isHoldingShoot = false;
 
     void OnShoot()
@@ -27,7 +28,7 @@ public class PlayerShooting : MonoBehaviour
    
     void Update()
     {
-        if (playerHealth.isDead)
+        if (playerHealth.isDead || pauseMenu.pauseGame)
         {
             return;
         } 

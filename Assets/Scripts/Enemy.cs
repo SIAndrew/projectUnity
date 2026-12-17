@@ -6,7 +6,8 @@ using System.Runtime.CompilerServices;
 
 public class Enemy : MonoBehaviour
 {
-
+    private EnemyCounter enemyCounter;
+    
     public int health = 100;
 
     public GameObject bulletPrefab;
@@ -46,6 +47,7 @@ public class Enemy : MonoBehaviour
 
     void Start()
     {
+        enemyCounter = FindObjectOfType<EnemyCounter>();
         rb = GetComponent<Rigidbody>();
         rb.freezeRotation = true;
         rend = GetComponent<Renderer>();
@@ -77,8 +79,11 @@ public class Enemy : MonoBehaviour
 
     void Die()
     {
-       Destroy(gameObject);
+        enemyCounter.EnemyKilled();
+        Destroy(gameObject);
     }
+    
+    
 
     IEnumerator Blink()
     {

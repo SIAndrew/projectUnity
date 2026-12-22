@@ -1,13 +1,9 @@
 using UnityEngine;
-
 public class PlayerHealth : MonoBehaviour
 {
     public int health = 100;
-
     public AudioClip hitSFX;
-
     public bool isDead = false;
-
     private void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.tag == "Damage")
@@ -15,7 +11,6 @@ public class PlayerHealth : MonoBehaviour
             DecreaseHealth(10);
         }
     }
-
     private void DecreaseHealth(int decreaseAmount)
     {
         health -= decreaseAmount;
@@ -28,7 +23,6 @@ public class PlayerHealth : MonoBehaviour
             Die();
         }
     }
-
     private void Die(){
         isDead = true;
         Time.timeScale = 0f;

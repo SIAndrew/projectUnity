@@ -1,0 +1,17 @@
+core.repositoryformatversion=0
+core.filemode=false
+core.bare=false
+core.logallrefupdates=true
+core.symlinks=false
+core.ignorecase=true
+remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*
+remote.origin.url=https://github.com/SIAndrew/projectUnity.git
+branch.main.merge=refs/heads/main
+branch.main.remote=origin
+branch.main.vscode-merge-base=origin/main
+branch.feature.vscode-merge-base=origin/main
+branch.feature.remote=origin
+branch.feature.merge=refs/heads/feature/unity-project
+branch.new-feature.remote=origin
+branch.new-feature.merge=refs/heads/new-feature
+branch.new-feature.vscode-merge-base=origin/main

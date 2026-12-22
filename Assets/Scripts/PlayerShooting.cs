@@ -8,17 +8,14 @@ public class PlayerShooting : MonoBehaviour
     public PlayerHealth playerHealth;
     public PauseMenu pauseMenu;
     private bool isHoldingShoot = false;
-
     void OnShoot()
     {
         isHoldingShoot = true;
     }
-
     void OnShootRelease()
     {
         isHoldingShoot = false;
     }
-
     void OnReload()
     {
         if (gun != null)
@@ -26,7 +23,6 @@ public class PlayerShooting : MonoBehaviour
             gun.TryReload();
         }
     }
-   
     void Update()
     {
         if (playerHealth.isDead || !canShoot)

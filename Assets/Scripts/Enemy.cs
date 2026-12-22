@@ -135,7 +135,10 @@ public class Enemy : MonoBehaviour
 
     private void Idle()
     {
-        agent.ResetPath();
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+        }
 
         idleTimeCounter -= Time.deltaTime;
 
@@ -163,14 +166,21 @@ public class Enemy : MonoBehaviour
         }
         else
         {
-            agent.SetDestination(currentTarget);
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.SetDestination(currentTarget);
+            }
+            
         }
     }
 
     private void Attacking()
     {
         idleTimeCounter = idleTime;
-        agent.ResetPath();
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+        }
 
         Shoot();
 
@@ -190,7 +200,10 @@ public class Enemy : MonoBehaviour
     private void Chasing()
     {
         idleTimeCounter = idleTime;
-        agent.SetDestination(lastKnownPlayerPosition);
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.SetDestination(lastKnownPlayerPosition);
+        }
 
         if (health < minChasingHealth)
         {

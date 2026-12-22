@@ -6,6 +6,7 @@ public class PlayerShooting : MonoBehaviour
     public bool canShoot = true;
     public Gun gun;
     public PlayerHealth playerHealth;
+    public PauseMenu pauseMenu;
     private bool isHoldingShoot = false;
 
     void OnShoot()

@@ -15,7 +15,7 @@ public class EnemyCounter : MonoBehaviour
 
         if (sceneIndex == 1)
         {
-            enemiesCount = 4;
+            enemiesCount = 8;
         }
         else if (sceneIndex == 2)
         {

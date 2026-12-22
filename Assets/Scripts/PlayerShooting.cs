@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 
 public class PlayerShooting : MonoBehaviour
 {
+    public bool canShoot = true;
     public Gun gun;
     public PlayerHealth playerHealth;
     public PauseMenu pauseMenu;
@@ -28,10 +29,10 @@ public class PlayerShooting : MonoBehaviour
    
     void Update()
     {
-        if (playerHealth.isDead || pauseMenu.pauseGame)
+        if (playerHealth.isDead || !canShoot)
         {
             return;
-        } 
+        }
         if (isHoldingShoot && gun != null)
         {
             gun.Shoot();

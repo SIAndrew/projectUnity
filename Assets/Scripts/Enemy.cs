@@ -26,24 +26,17 @@ public class Enemy : MonoBehaviour
     private Material originalMaterial;
 
     //настройки AI 
-    public int currentPointIndex = 0;
-    public Vector3 currentTarget;
-    public float positionTreshold;
-    public float idleTime = 5f;
     public float attackDistance = 5f;
-    public float maxVisionDistance = 20f;
-    public float minChasingHealth = 30f;
-
-    public Transform[] patrolPoints;
-    private float idleTimeCounter;
-    private Transform playerTransform;
-    private bool canSeePlayer;
-    private Vector3 lastKnownPlayerPosition;
 
     private NavMeshAgent agent;
 
-    public enum State {Idle, Patrolling, Chasing, Attacking}
-    public State state = State.Idle;
+    private Transform playerTransform;
+    private bool canSeePlayer;
+    private Vector3 lastKnownPlayerPosition;
+    public float maxVisionDistance = 20f;
+
+    public enum State {Chasing, Attacking}
+    public State state = State.Chasing;
 
     void Start()
     {
@@ -55,9 +48,6 @@ public class Enemy : MonoBehaviour
 
         agent = GetComponent<NavMeshAgent>();
         playerTransform = GameObject.FindWithTag("Player").GetComponent<Transform>();
-
-        GameObject patrolPointParent = GameObject.FindWithTag("PatrolPoint");
-        patrolPoints = patrolPointParent.GetComponentsInChildren<Transform>().Where(t => t != patrolPointParent.transform).ToArray();
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -94,16 +84,21 @@ public class Enemy : MonoBehaviour
 
     private void Update()
     {
-        LookForPlayer(); 
+        LookForPlayer();
+
+        float dist = Vector3.Distance(transform.position, playerTransform.position);
+
+        if (dist <= attackDistance && canSeePlayer) 
+        {
+            state = State.Attacking;
+        }
+        else
+        {
+            state = State.Chasing;
+        }
 
         switch(state)
         {
-            case State.Idle:
-                Idle();
-                break;
-            case State.Patrolling:
-                Patrolling();
-                break;
             case State.Attacking:
                 Attacking();
                 break;
@@ -133,50 +128,8 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    private void Idle()
-    {
-        if (agent != null && agent.enabled && agent.isOnNavMesh)
-        {
-            agent.ResetPath();
-        }
-
-        idleTimeCounter -= Time.deltaTime;
-
-        if (idleTimeCounter < 0)
-        {
-            state = State.Patrolling;
-            idleTimeCounter = idleTime;
-        }
-    }
-
-    private void Patrolling()
-    {
-        if (Vector3.Distance(currentTarget, transform.position) < positionTreshold)
-        {
-            float chance = Random.Range(0, 100);
-
-            if (chance < 10)
-            {
-                state = State.Idle;
-                return;
-            }
-
-            currentPointIndex++;
-            currentTarget = patrolPoints[currentPointIndex % patrolPoints.Length].position;
-        }
-        else
-        {
-            if (agent != null && agent.enabled && agent.isOnNavMesh)
-            {
-                agent.SetDestination(currentTarget);
-            }
-            
-        }
-    }
-
     private void Attacking()
     {
-        idleTimeCounter = idleTime;
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
             agent.ResetPath();
@@ -186,49 +139,26 @@ public class Enemy : MonoBehaviour
 
         if (Vector3.Distance(transform.position, playerTransform.position) > attackDistance || !canSeePlayer)
         {
-            if (health < minChasingHealth)
-            {
-                state = State.Patrolling; //Cautios
-            }
-            else
-            {
-                state = State.Chasing;
-            }
+            state = State.Chasing;
         }
     }
 
     private void Chasing()
     {
-        idleTimeCounter = idleTime;
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
-            agent.SetDestination(lastKnownPlayerPosition);
+            agent.SetDestination(playerTransform.position);
         }
-
-        if (health < minChasingHealth)
-        {
-            state = State.Patrolling; 
-        }
-        else if (Vector3.Distance(transform.position, playerTransform.position) <= attackDistance && canSeePlayer)
+        if (Vector3.Distance(transform.position, playerTransform.position) <= attackDistance && canSeePlayer)
         {
             state = State.Attacking;
-        }
-        else if(Vector3.Distance(transform.position, playerTransform.position) > maxVisionDistance)
-        {
-            state = State.Patrolling;
-        }
-        else if(Vector3.Distance(transform.position, playerTransform.position) < positionTreshold && !canSeePlayer)
-        {
-            state = State.Patrolling;
         }
     }
 
     private void LookAtPlayer()
     {
-        if (canSeePlayer)
-        {
-            transform.LookAt(new Vector3(playerTransform.position.x, transform.position.y, playerTransform.position.z));
-        }
+        Vector3 lookPos = new Vector3(playerTransform.position.x, transform.position.y, playerTransform.position.z);
+        transform.LookAt(lookPos);
     }
 
     private void SetLastKnownPlayerPosition()

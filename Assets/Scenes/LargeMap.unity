@@ -4654,6 +4654,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d642f4cc533499f44a38ab7631ff1219, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLook
+  canLook: 1
   mouseSensitivity: 20
   cam: {fileID: 330585546}
 --- !u!114 &1589151752
@@ -4668,8 +4669,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b859f5ccba5eb4c45835e33cfd3bb596, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooting
+  canShoot: 1
   gun: {fileID: 1002411942}
   playerHealth: {fileID: 1589151753}
+  pauseMenu: {fileID: 0}
 --- !u!114 &1589151753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4922,7 +4925,7 @@ GameObject:
   - component: {fileID: 1740984525}
   - component: {fileID: 1740984524}
   m_Layer: 7
-  m_Name: NavMesh Surface
+  m_Name: NavMeshData
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4958,7 +4961,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 0}
+  m_NavMeshData: {fileID: 23800000, guid: 24a7d3a066af2504aabc222a9f97c400, type: 2}
   m_BuildHeightMesh: 0
 --- !u!4 &1740984525
 Transform:
@@ -5569,7 +5572,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb18d56818774a9185fb97824ce23bc6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyCounter
+  victoryPanel: {fileID: 0}
   enemiesCount: 0
+  sceneIndex: 0
 --- !u!4 &1972067950
 Transform:
   m_ObjectHideFlags: 0

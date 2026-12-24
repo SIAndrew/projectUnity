@@ -8,6 +8,7 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0 && !pauseGame) return;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (pauseGame)

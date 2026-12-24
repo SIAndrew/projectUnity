@@ -604,7 +604,6 @@ MonoBehaviour:
   maxVisionDistance: 20
   minChasingHealth: 30
   patrolPoints: []
-  state: 0
 --- !u!195 &5541385234887140565
 NavMeshAgent:
   m_ObjectHideFlags: 0

@@ -3,35 +3,19 @@ using UnityEngine.InputSystem;
 
 public class PlayerShooting : MonoBehaviour
 {
-    public bool canShoot = true;
     public Gun gun;
-    public PlayerHealth playerHealth;
-    public PauseMenu pauseMenu;
-    private bool isHoldingShoot = false;
-    void OnShoot()
-    {
-        isHoldingShoot = true;
-    }
-    void OnShootRelease()
-    {
-        isHoldingShoot = false;
-    }
+    private bool isHoldingShoot;
+
+    void OnShoot() => isHoldingShoot = true;
+    void OnShootRelease() => isHoldingShoot = false;
+
     void OnReload()
     {
-        if (gun != null)
-        {
-            gun.TryReload();
-        }
+        if (Time.timeScale > 0) gun.TryReload();
     }
+
     void Update()
     {
-        if (playerHealth.isDead || !canShoot)
-        {
-            return;
-        }
-        if (isHoldingShoot && gun != null)
-        {
-            gun.Shoot();
-        }
+        if (Time.timeScale > 0 && isHoldingShoot) gun.Shoot();
     }
 }

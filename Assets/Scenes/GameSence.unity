@@ -4289,13 +4289,11 @@ MonoBehaviour:
   moveSpeed: 5
   jumpForce: 5
   groundCheck: {fileID: 1429653498}
-  groundDistance: 0.6
+  groundDistance: 0.32
   groundMask:
     serializedVersion: 2
     m_Bits: 64
   footStepSFX: {fileID: 8300000, guid: e4011f33b8ec01142a199a8f612f7f16, type: 3}
-  moveInput: {x: 0, y: 0}
-  isOnLadder: 0
 --- !u!114 &1589151750
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4338,7 +4336,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d642f4cc533499f44a38ab7631ff1219, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLook
-  canLook: 1
   mouseSensitivity: 20
   cam: {fileID: 330585546}
 --- !u!114 &1589151752
@@ -4353,10 +4350,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b859f5ccba5eb4c45835e33cfd3bb596, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooting
-  canShoot: 1
   gun: {fileID: 1002411942}
-  playerHealth: {fileID: 1589151753}
-  pauseMenu: {fileID: 703410523}
 --- !u!114 &1589151753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4371,7 +4365,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   health: 100
   hitSFX: {fileID: 8300000, guid: c666a5c94dd7d364c9b3ecbb10eca5f2, type: 3}
-  isDead: 0
 --- !u!1 &1600253568
 GameObject:
   m_ObjectHideFlags: 0
@@ -5075,8 +5068,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyCounter
   victoryPanel: {fileID: 2032528542}
-  enemiesCount: 0
-  sceneIndex: 0
 --- !u!4 &1902635485
 Transform:
   m_ObjectHideFlags: 0

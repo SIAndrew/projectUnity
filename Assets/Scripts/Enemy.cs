@@ -1,8 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using UnityEngine.AI;
-using System.Linq;
-using System.Runtime.CompilerServices;
 
 public class Enemy : MonoBehaviour
 {
@@ -31,28 +29,24 @@ public class Enemy : MonoBehaviour
     private NavMeshAgent agent;
 
     private Transform playerTransform;
-    private bool canSeePlayer;
-    private Vector3 lastKnownPlayerPosition;
     public float maxVisionDistance = 20f;
-
-    public enum State {Chasing, Attacking}
-    public State state = State.Chasing;
 
     void Start()
     {
-        enemyCounter = FindObjectOfType<EnemyCounter>();
+        enemyCounter = FindAnyObjectByType<EnemyCounter>();
+        enemyCounter.RegisterEnemy();
         rb = GetComponent<Rigidbody>();
         rb.freezeRotation = true;
         rend = GetComponent<Renderer>();
         originalMaterial = rend.material;
 
         agent = GetComponent<NavMeshAgent>();
-        playerTransform = GameObject.FindWithTag("Player").GetComponent<Transform>();
+        playerTransform = GameObject.FindWithTag("Player").transform;
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.tag == "Damage")
+        if (health > 0 && collision.gameObject.CompareTag("Damage"))
         {
             health -= 10;
 
@@ -72,8 +66,6 @@ public class Enemy : MonoBehaviour
         enemyCounter.EnemyKilled();
         Destroy(gameObject);
     }
-    
-    
 
     IEnumerator Blink()
     {
@@ -84,89 +76,22 @@ public class Enemy : MonoBehaviour
 
     private void Update()
     {
-        LookForPlayer();
+        if (Time.timeScale == 0 || health <= 0) return;
 
-        float dist = Vector3.Distance(transform.position, playerTransform.position);
+        Vector3 direction = playerTransform.position - transform.position;
+        bool attack = direction.magnitude <= attackDistance &&
+            Physics.Raycast(transform.position, direction, out RaycastHit hit, maxVisionDistance) &&
+            hit.transform == playerTransform;
 
-        if (dist <= attackDistance && canSeePlayer) 
+        if (agent.isOnNavMesh)
         {
-            state = State.Attacking;
-        }
-        else
-        {
-            state = State.Chasing;
-        }
-
-        switch(state)
-        {
-            case State.Attacking:
-                Attacking();
-                break;
-            case State.Chasing:
-                Chasing();
-                break;
+            if (attack) agent.ResetPath();
+            else agent.SetDestination(playerTransform.position);
         }
 
         rb.linearVelocity = Vector3.zero;
-
-        LookAtPlayer();
-        SetLastKnownPlayerPosition();   
-    }
-
-    private void LookForPlayer()
-    {
-        Vector3 directionToPlayer = playerTransform.position - transform.position;
-
-        if (Physics.Raycast(transform.position, directionToPlayer, out RaycastHit hit, maxVisionDistance))
-        {
-            canSeePlayer = hit.transform == playerTransform;
-
-            if (canSeePlayer && state != State.Attacking)
-            {
-                state = State.Chasing;
-            }
-        }
-    }
-
-    private void Attacking()
-    {
-        if (agent != null && agent.enabled && agent.isOnNavMesh)
-        {
-            agent.ResetPath();
-        }
-
-        Shoot();
-
-        if (Vector3.Distance(transform.position, playerTransform.position) > attackDistance || !canSeePlayer)
-        {
-            state = State.Chasing;
-        }
-    }
-
-    private void Chasing()
-    {
-        if (agent != null && agent.enabled && agent.isOnNavMesh)
-        {
-            agent.SetDestination(playerTransform.position);
-        }
-        if (Vector3.Distance(transform.position, playerTransform.position) <= attackDistance && canSeePlayer)
-        {
-            state = State.Attacking;
-        }
-    }
-
-    private void LookAtPlayer()
-    {
-        Vector3 lookPos = new Vector3(playerTransform.position.x, transform.position.y, playerTransform.position.z);
-        transform.LookAt(lookPos);
-    }
-
-    private void SetLastKnownPlayerPosition()
-    {
-        if (canSeePlayer)
-        {
-            lastKnownPlayerPosition = playerTransform.position;
-        }
+        transform.LookAt(new Vector3(playerTransform.position.x, transform.position.y, playerTransform.position.z));
+        if (attack) Shoot();
     }
 
     private void Shoot()

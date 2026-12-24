@@ -3,7 +3,6 @@ using UnityEngine.InputSystem;
 
 public class PlayerLook : MonoBehaviour
 {
-    public bool canLook = true;
     public static PlayerLook Instance;
 
     public float mouseSensitivity = 50f;
@@ -31,7 +30,7 @@ public class PlayerLook : MonoBehaviour
 
     void Update()
     {
-        if (!canLook) return;
+        if (Time.timeScale == 0) return;
 
         HandleMouseLook();
         HandleShake();

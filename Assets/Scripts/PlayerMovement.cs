@@ -1,80 +1,36 @@
 using UnityEngine;
-using System.Collections;
 using UnityEngine.InputSystem;
+
 public class PlayerMovement : MonoBehaviour
 {
     public float moveSpeed = 5f;
     public float jumpForce = 5f;
-
     public Transform groundCheck;
-    public float groundDistance = 0.4f;
+    public float groundDistance = 0.32f;
     public LayerMask groundMask;
-
     public AudioClip footStepSFX;
 
     private Rigidbody rb;
-    public Vector2 moveInput;
-    private bool isGrounded;
-    public bool isOnLadder = false;
-    private  PlayerInput playerInput;
+    private Vector2 moveInput;
+    private float nextStep;
 
-    private float ladderCooldown = 0f;
-
-    private float jumpCooldown = 0f;
-
-    void Start()
+    void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        playerInput = new PlayerInput();
-
         rb.freezeRotation = true;
-
-        StartCoroutine(PlayFootStep());
-
-        rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationY | RigidbodyConstraints.FreezeRotationZ;
     }
 
-
-    void Update()
+    bool IsGrounded()
     {
-        CheckGround();
-
-        if(ladderCooldown > 0f)
-        {
-            ladderCooldown -= Time.deltaTime;
-        }
-
-        if(jumpCooldown > 0f) jumpCooldown -= Time.deltaTime;
-    }
-
-    private void FixedUpdate()
-    {
-        if ((isGrounded || isOnLadder) && rb.linearVelocity.y > 0f && jumpCooldown <= 0f)
-        {
-            rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
-        }
-        MovePlayer();
+        Vector3 origin = groundCheck.position + Vector3.up * (groundDistance + 0.1f);
+        return Physics.SphereCast(origin, groundDistance, Vector3.down, out RaycastHit hit,
+            0.18f, groundMask, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.6f;
     }
 
     void OnJump()
     {
-        if (jumpCooldown > 0f) return;
-        if (isGrounded || isOnLadder)
-        {
-            jumpCooldown = 0.2f;
-
-            if(isOnLadder) isOnLadder = false;
-            
-            transform.position += new Vector3(0f, 0.1f, 0f);
-
-            rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
-            rb.AddForce(new Vector3(0,jumpForce,0), ForceMode.Impulse);
-        }
-    }
-
-    void CheckGround()
-    {
-        isGrounded = Physics.CheckSphere(groundCheck.position, groundDistance, groundMask);
+        if (Time.timeScale == 0 || rb.linearVelocity.y > 0.1f || !IsGrounded()) return;
+        rb.linearVelocity = new Vector3(rb.linearVelocity.x, jumpForce, rb.linearVelocity.z);
     }
 
     void OnMovement(InputValue value)
@@ -82,41 +38,21 @@ public class PlayerMovement : MonoBehaviour
         moveInput = value.Get<Vector2>();
     }
 
-    void MovePlayer()
+    void FixedUpdate()
     {
         Vector3 direction = transform.right * moveInput.x + transform.forward * moveInput.y;
-        direction.Normalize();
-
-        if (direction.magnitude > 0.1f)
+        Vector3 velocity = rb.linearVelocity;
+        Vector3 horizontal = direction.normalized * moveSpeed;
+        if (direction.sqrMagnitude < 0.01f)
         {
-            Vector3 targetVelocity = direction * moveSpeed;
-
-            Vector3 currentVelocity = new Vector3(rb.linearVelocity.x, 0, rb.linearVelocity.z);
-
-            Vector3 velocityDifference = targetVelocity - currentVelocity;
-
-            velocityDifference = Vector3.ClampMagnitude(velocityDifference, 50f);
-
-            rb.AddForce(velocityDifference, ForceMode.VelocityChange);
+            horizontal = Vector3.MoveTowards(new Vector3(velocity.x, 0, velocity.z),
+                Vector3.zero, 10f * Time.fixedDeltaTime);
         }
-        else
+        else if (Time.time >= nextStep && IsGrounded())
         {
-            Vector3 currentVelocity = new Vector3(rb.linearVelocity.x, 0, rb.linearVelocity.z);
-            Vector3 newVelocity = Vector3.MoveTowards(currentVelocity, Vector3.zero, 10f * Time.fixedDeltaTime);
-
-            rb.linearVelocity = new Vector3(newVelocity.x, rb.linearVelocity.y, newVelocity.z);
+            AudioManager.Instance.PlaySFX(footStepSFX);
+            nextStep = Time.time + 0.5f;
         }
-    }
-
-    IEnumerator PlayFootStep()
-    {
-        while (true)
-        {
-            if(rb.linearVelocity.magnitude > 0.1f && isGrounded)
-            {
-                AudioManager.Instance.PlaySFX(footStepSFX);
-            }
-            yield return new WaitForSeconds(0.5f);
-        }
+        rb.linearVelocity = new Vector3(horizontal.x, velocity.y, horizontal.z);
     }
 }

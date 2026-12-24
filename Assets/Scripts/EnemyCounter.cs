@@ -1,45 +1,25 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class EnemyCounter : MonoBehaviour
 {
     public GameObject victoryPanel;
-    public int enemiesCount;
-    private EnemyCounter enemyCounter;
-    public int sceneIndex = 0;
+    private int remaining;
 
-    void Start()
+    public void RegisterEnemy()
     {
-        enemyCounter = FindObjectOfType<EnemyCounter>();
-        sceneIndex = SceneManager.GetActiveScene().buildIndex;
-
-        if (sceneIndex == 1)
-        {
-            enemiesCount = 8;
-        }
-        else if (sceneIndex == 2)
-        {
-            enemiesCount = 6;
-        }
+        remaining++;
     }
-    
+
     public void EnemyKilled()
     {
-        enemiesCount--;
-
-        if (enemiesCount <= 0)
-        {
-            victoryPanel.SetActive(true);
-            FindObjectOfType<PlayerShooting>().canShoot = false;
-            PlayerLook.Instance.canLook = false;
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
+        remaining--;
+        if (remaining == 0)
+            UIManager.Instance.ShowEndScreen(victoryPanel);
     }
-    
+
     public void NextLevel()
     {
-        Time.timeScale = 1f;
-        UnityEngine.SceneManagement.SceneManager.LoadScene(++sceneIndex);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
 }

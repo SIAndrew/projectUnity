@@ -32,9 +32,14 @@ public class UIManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    public void EnableDeathUI()
+    public void ShowEndScreen(GameObject panel)
     {
-        deathUI.SetActive(true);
+        if (Time.timeScale == 0) return;
+        Time.timeScale = 0;
+        panel.transform.SetAsLastSibling();
+        panel.SetActive(true);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     public void SetHealthValue(int health)

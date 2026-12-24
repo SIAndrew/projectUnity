@@ -25,11 +25,9 @@ public class Enemy : MonoBehaviour
 
     //настройки AI 
     public float attackDistance = 5f;
-
-    private NavMeshAgent agent;
-
-    private Transform playerTransform;
     public float maxVisionDistance = 20f;
+    private NavMeshAgent agent;
+    private Transform playerTransform;
 
     void Start()
     {
